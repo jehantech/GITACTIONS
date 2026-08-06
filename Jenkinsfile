@@ -1,19 +1,43 @@
 pipeline {
     agent any
 
+    tools {
+        jdk 'JDK17'
+        maven 'Maven'
+    }
+
     stages {
 
         stage('Checkout') {
             steps {
-                git 'https://github.com/username/CalculatorApp.git'
+                git 'https://github.com/YOUR_USERNAME/CalculatorApp.git'
             }
         }
 
         stage('Build') {
             steps {
-                bat 'javac src\\*.java'
-                bat 'jar cfm CalculatorApp.jar manifest.txt -C src .'
+                bat 'mvn clean compile'
             }
+        }
+
+        stage('Test') {
+            steps {
+                bat 'mvn test'
+            }
+        }
+    }
+
+    post {
+        always {
+            junit '**/target/surefire-reports/*.xml'
+        }
+
+        success {
+            echo 'Build Successful!'
+        }
+
+        failure {
+            echo 'Build Failed!'
         }
     }
 }
